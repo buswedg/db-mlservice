@@ -3,7 +3,7 @@ from django.contrib import admin
 
 from apps.core.adminmixins import AutoModelAdminMixin, AutoModelNoModuleAdminMixin
 
-app_config = apps.get_app_config('ml')
+app_config = apps.get_app_config("ml")
 
 app_config.model_imports()
 

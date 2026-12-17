@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from .requests import get_agent_head_or_default
 
-logger = logging.getLogger('custom')
+logger = logging.getLogger("custom")
 
 
 def get_object_or_none(model, **kwargs):
@@ -32,7 +32,7 @@ def get_object_or_404_json(model, **kwargs):
     try:
         return model.objects.get(**kwargs)
     except model.DoesNotExist:
-        return JsonResponse({'error': f"{model.__name__} not found."}, status=404)
+        return JsonResponse({"error": f"{model.__name__} not found."}, status=404)
 
 
 def get_all_related_objects(model):
@@ -40,8 +40,7 @@ def get_all_related_objects(model):
     Returns all related objects for the given model.
     """
     return [
-        f for f in model._meta.get_fields()
-        if (f.one_to_many or f.one_to_one) and f.auto_created and not f.concrete
+        f for f in model._meta.get_fields() if (f.one_to_many or f.one_to_one) and f.auto_created and not f.concrete
     ]
 
 
@@ -49,10 +48,7 @@ def get_all_related_m2m_objects(model):
     """
     Returns all related many-to-many objects for the given model.
     """
-    return [
-        f for f in model._meta.get_fields(include_hidden=True)
-        if f.many_to_many and f.auto_created
-    ]
+    return [f for f in model._meta.get_fields(include_hidden=True) if f.many_to_many and f.auto_created]
 
 
 def get_upload_path(instance, filename):
@@ -62,10 +58,10 @@ def get_upload_path(instance, filename):
     path = os.path.join(
         instance._meta.app_label,
         instance._meta.model_name,
-        timezone.now().strftime('%Y'),
-        timezone.now().strftime('%m'),
+        timezone.now().strftime("%Y"),
+        timezone.now().strftime("%m"),
         uuid4().hex,
-        filename
+        filename,
     )
 
     return path
@@ -105,7 +101,7 @@ def get_url_as_field_file_or_false(url, filename):
     return False
 
 
-def render_template(template_name, context={}):
+def render_template(template_name, context=None):
     """
     Renders the given template with the given context and returns the rendered template.
     """
@@ -133,9 +129,9 @@ def get_user_permission_level(user, obj):
     """
     permission = None
     if user.is_superuser:
-        permission = 'full'
-    elif user.has_perm('app.change_%s' % obj.__class__.__name__.lower()):
-        permission = 'edit'
-    elif user.has_perm('app.view_%s' % obj.__class__.__name__.lower()):
-        permission = 'view'
+        permission = "full"
+    elif user.has_perm(f"app.change_{obj.__class__.__name__.lower()}"):
+        permission = "edit"
+    elif user.has_perm(f"app.view_{obj.__class__.__name__.lower()}"):
+        permission = "view"
     return permission

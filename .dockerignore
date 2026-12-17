@@ -65,12 +65,29 @@ celerybeat-schedule.*
 # sagemath parsed files
 *.sage.py 
 
-# environments
-#.env
+# environments and secrets
+.env
+*.env
+.env.*
+dev.env
+prod.env
+!*.env.dist
+!.env.*.dist
+superusers.json
+superusers.json.gpg
+*.gpg
+*.key
+*.pem
+*.crt
+keys/
+logs/
+media/
+staticfiles/
+artifacts/
 .venv
+env/
 _env/
 venv/
-_env/
 env.bak/
 venv.bak/
 

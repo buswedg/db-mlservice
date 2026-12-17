@@ -1,0 +1,22 @@
+[project]
+name = "db-mlservice"
+venv = false
+default = "dev"
+
+[commands]
+dev = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "--profile", "app", "up"], description = "Start local development stack" }
+dev-build = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "--profile", "app", "up", "--build"], description = "Rebuild and start local development stack" }
+dev-celery = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "--profile", "app", "--profile", "celery", "up"], description = "Start local development stack with Celery" }
+dev-down = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "--profile", "app", "--profile", "celery", "down"], description = "Stop local development stack" }
+down = { cmd = ["docker", "compose", "-f", "docker-compose.prod.yml", "--env-file", "prod.env", "--profile", "app", "--profile", "celery", "--profile", "nginx", "--profile", "tunnel", "down"], description = "Stop production stack" }
+logs = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "--profile", "app", "--profile", "celery", "logs", "-f", "--tail=200"], description = "Follow development container logs" }
+status = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "--profile", "app", "--profile", "celery", "ps"], description = "Show development container status" }
+manage = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "exec", "django", "python", "manage.py"], description = "Run Django manage.py inside dev container" }
+makemigrations = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "exec", "django", "python", "manage.py", "makemigrations"], description = "Run Django makemigrations" }
+migrate = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "exec", "django", "python", "manage.py", "migrate"], description = "Run Django migrate" }
+shell = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "exec", "django", "python", "manage.py", "shell"], description = "Open Django shell" }
+rebuild = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "exec", "django", "bash", "rebuild.sh"], description = "Run initial data rebuild script" }
+test = { cmd = ["docker", "compose", "-f", "docker-compose.dev.yml", "--env-file", "dev.env", "exec", "django", "pytest"], description = "Run pytest suite inside dev container" }
+prod = { cmd = ["docker", "compose", "-f", "docker-compose.prod.yml", "--env-file", "prod.env", "--profile", "app", "--profile", "celery", "--profile", "nginx", "up", "-d"], description = "Start production stack" }
+prod-build = { cmd = ["docker", "compose", "-f", "docker-compose.prod.yml", "--env-file", "prod.env", "--profile", "app", "--profile", "celery", "--profile", "nginx", "up", "-d", "--build"], description = "Rebuild and start production stack" }
+prod-down = { cmd = ["docker", "compose", "-f", "docker-compose.prod.yml", "--env-file", "prod.env", "--profile", "app", "--profile", "celery", "--profile", "nginx", "--profile", "tunnel", "down"], description = "Stop production stack" }

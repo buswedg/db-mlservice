@@ -1,20 +1,26 @@
+from collections.abc import Callable
+
 from django.conf import settings
 from django.core.exceptions import MiddlewareNotUsed
-from sentry_sdk import configure_scope
+from django.http import HttpRequest, HttpResponse
+
+try:
+    import sentry_sdk
+except ImportError:
+    sentry_sdk = None
 
 
 class SentryUserMiddleware:
-    def __init__(self, get_response):
+    """Attach authenticated user IDs to the active Sentry scope."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
 
-        if not settings.SENTRY_ENABLED:
+        if not getattr(settings, "SENTRY_ENABLED", False) or sentry_sdk is None:
             raise MiddlewareNotUsed
 
-    def __call__(self, request):
-        with configure_scope() as scope:
-            if request.user.is_authenticated:
-                scope.user = {
-                    "id": request.user.id,
-                }
-        response = self.get_response(request)
-        return response
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        user = getattr(request, "user", None)
+        if user is not None and getattr(user, "is_authenticated", False) and sentry_sdk is not None:
+            sentry_sdk.set_user({"id": user.id})
+        return self.get_response(request)

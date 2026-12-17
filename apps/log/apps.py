@@ -1,3 +1,4 @@
+import apps.log.models  # noqa
 from django.apps import AppConfig
 
 
@@ -8,7 +9,7 @@ class LogConfig(AppConfig):
 
     @staticmethod
     def model_imports():
-        import apps.log.models  # noqa
+        pass
 
     @staticmethod
     def signal_imports():

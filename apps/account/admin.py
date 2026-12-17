@@ -8,70 +8,84 @@ from apps.utils.mixins.admin.core import ExportCsvMixin
 @admin.register(get_user_model())
 class UserAdmin(DjangoUserAdmin, ExportCsvMixin):
     list_display = [
-        'id',
-        'username',
-        'email',
-        'first_name',
-        'last_name',
-        'is_active',
-        'is_staff',
-        'is_superuser',
-        'created_at',
-        'modified_at',
+        "id",
+        "username",
+        "email",
+        "first_name",
+        "last_name",
+        "is_active",
+        "is_staff",
+        "is_superuser",
+        "created_at",
+        "modified_at",
     ]
 
     list_display_links = [
-        'id',
+        "id",
     ]
 
     search_fields = [
-        'id',
-        'username',
-        'email',
-        'first_name',
-        'last_name',
+        "id",
+        "username",
+        "email",
+        "first_name",
+        "last_name",
     ]
 
     fieldsets = (
         (
-            None, {
-                'fields': (
-                    'id', 'email', 'username', 'password', 'last_login', 'created_at', 'modified_at',
+            None,
+            {
+                "fields": (
+                    "id",
+                    "email",
+                    "username",
+                    "password",
+                    "last_login",
+                    "created_at",
+                    "modified_at",
                 )
-            }
+            },
         ),
         (
-            'Personal info', {
-                'fields': (
-                    'first_name', 'last_name',
+            "Personal info",
+            {
+                "fields": (
+                    "first_name",
+                    "last_name",
                 )
-            }
+            },
         ),
         (
-            'Permissions', {
-                'fields': (
-                    'is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions',
+            "Permissions",
+            {
+                "fields": (
+                    "is_active",
+                    "is_staff",
+                    "is_superuser",
+                    "groups",
+                    "user_permissions",
                 )
-            }
+            },
         ),
     )
 
     readonly_fields = [
-        'id',
-        'last_login',
-        'created_at',
-        'modified_at',
+        "id",
+        "last_login",
+        "created_at",
+        "modified_at",
     ]
 
     list_filter = (
-        'is_active',
-        'is_staff',
-        'is_superuser',
-        'groups',
+        "is_active",
+        "is_staff",
+        "is_superuser",
+        "groups",
     )
 
-    ordering = ('email',)
+    ordering = ("email",)
 
-    def add_view(self, request, form_url='', extra_context=None):
+    def add_view(self, request, form_url="", extra_context=None):
         self.inlines = []
         return super().add_view(request)

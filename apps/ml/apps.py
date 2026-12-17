@@ -1,3 +1,4 @@
+import apps.ml.registration  # noqa
 from django.apps import AppConfig
 
 
@@ -16,7 +17,7 @@ class MLConfig(AppConfig):
 
     @staticmethod
     def registration_imports():
-        import apps.ml.registration  # noqa
+        pass
 
     def ready(self):
         self.model_imports()

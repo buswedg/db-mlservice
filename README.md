@@ -9,10 +9,9 @@ This Django app provides various API endpoints for users to deploy and manage ML
 Install Docker and Docker Compose:
    - Docker version 26.0.0+ and Docker Compose version 2.28.0+ are required.
    - For Ubuntu, refer to the following link: [https://docs.docker.com/engine/install/ubuntu/](https://docs.docker.com/engine/install/ubuntu/).
-   - If you're using Debian or Ubuntu, you can use the bash scripts in the `/helpers` directory to install Docker and Docker Compose:
+   - If you're using Debian or Ubuntu, you can use the bash script in the `/helpers/docker` directory to install Docker and Docker Compose:
      ```bash
-     bash helpers/install_docker.sh
-     bash helpers/install_docker_compose.sh
+     bash helpers/docker/install_docker.sh
      ```
 
 ### Configuration:
@@ -53,8 +52,8 @@ Install Docker and Docker Compose:
 
 8. Encrypt/ decrypt *.env/ superusers.json files (optional):
 	```bash
-	bash helpers/gpg_wrapper.sh -f *.env -e encrypt
-	bash helpers/gpg_wrapper.sh -f *.env.gpg -e decrypt
+	bash helpers/security/gpg_wrapper.sh -f dev.env -e encrypt
+	bash helpers/security/gpg_wrapper.sh -f dev.env.gpg -e decrypt
 	```
 
 9. Update the included django utilities (optional):
@@ -96,18 +95,15 @@ Grab access and refresh tokens:
 import requests
 
 url = "http://127.0.0.1:8000/api/token/"
-data = {
-  "username": "buswedg", 
-  "password": "$PASS"
-}
+data = {"username": "buswedg", "password": "$PASS"}
 
 response = requests.post(url, data=data)
 data = response.json()
 
-access_token = data.get('access')
-refresh_token = data.get('refresh')
+access_token = data.get("access")
+refresh_token = data.get("refresh")
 
-headers = {'Authorization': f'JWT {access_token}'}
+headers = {"Authorization": f"JWT {access_token}"}
 ```
 
 Check endpoints:
@@ -118,10 +114,7 @@ response = requests.get(url, headers=headers)
 data = response.json()
 
 print(data)
-[{'id': 1,
-  'name': 'income_classifier',
-  'owner': 'buswedg',
-  'created_at': '2023-06-08T23:58:53.287663Z'}]
+[{"id": 1, "name": "income_classifier", "owner": "buswedg", "created_at": "2023-06-08T23:58:53.287663Z"}]
 ```
 
 Check ml algorithms:
@@ -132,24 +125,30 @@ response = requests.get(url, headers=headers)
 data = response.json()
 
 print(data)
-[{'id': 1,
-  'name': 'random forest',
-  'description': 'Random Forest with simple pre- and post-processing.',
-  'code': "class RFClassifier(Helpers):\n    def __init__(self):\n        self.values_fill_missing = joblib.load(os.path.join(ARTIFACTS_PATH, 'train_mode.joblib'))\n        self.encoders = joblib.load(os.path.join(ARTIFACTS_PATH, 'encoders.joblib'))\n        self.model = joblib.load(os.path.join(ARTIFACTS_PATH, 'rf_classifier.joblib'))\n",
-  'version': '0.1',
-  'owner': 'buswedg',
-  'created_at': '2023-06-08T23:58:53.304885Z',
-  'parent_endpoint': 1,
-  'current_status': 'production'},
- {'id': 2,
-  'name': 'extra trees',
-  'description': 'Extra Trees with simple pre- and post-processing.',
-  'code': "class ETClassifier(Helpers):\n    def __init__(self):\n        self.values_fill_missing = joblib.load(os.path.join(ARTIFACTS_PATH, 'train_mode.joblib'))\n        self.encoders = joblib.load(os.path.join(ARTIFACTS_PATH, 'encoders.joblib'))\n        self.model = joblib.load(os.path.join(ARTIFACTS_PATH, 'et_classifier.joblib'))\n",
-  'version': '0.1',
-  'owner': 'buswedg',
-  'created_at': '2023-06-08T23:58:54.187111Z',
-  'parent_endpoint': 1,
-  'current_status': 'testing'}]
+[
+    {
+        "id": 1,
+        "name": "random forest",
+        "description": "Random Forest with simple pre- and post-processing.",
+        "code": "class RFClassifier(Helpers):\n    def __init__(self):\n        self.values_fill_missing = joblib.load(os.path.join(ARTIFACTS_PATH, 'train_mode.joblib'))\n        self.encoders = joblib.load(os.path.join(ARTIFACTS_PATH, 'encoders.joblib'))\n        self.model = joblib.load(os.path.join(ARTIFACTS_PATH, 'rf_classifier.joblib'))\n",
+        "version": "0.1",
+        "owner": "buswedg",
+        "created_at": "2023-06-08T23:58:53.304885Z",
+        "parent_endpoint": 1,
+        "current_status": "production",
+    },
+    {
+        "id": 2,
+        "name": "extra trees",
+        "description": "Extra Trees with simple pre- and post-processing.",
+        "code": "class ETClassifier(Helpers):\n    def __init__(self):\n        self.values_fill_missing = joblib.load(os.path.join(ARTIFACTS_PATH, 'train_mode.joblib'))\n        self.encoders = joblib.load(os.path.join(ARTIFACTS_PATH, 'encoders.joblib'))\n        self.model = joblib.load(os.path.join(ARTIFACTS_PATH, 'et_classifier.joblib'))\n",
+        "version": "0.1",
+        "owner": "buswedg",
+        "created_at": "2023-06-08T23:58:54.187111Z",
+        "parent_endpoint": 1,
+        "current_status": "testing",
+    },
+]
 ```
 
 Check ml algorithm status:
@@ -160,18 +159,24 @@ response = requests.get(url, headers=headers)
 data = response.json()
 
 print(data)
-[{'id': 1,
-  'active': True,
-  'status': 'production',
-  'created_by': 'buswedg',
-  'created_at': '2023-06-08T23:58:53.309248Z',
-  'parent_mlalgorithm': 1},
- {'id': 2,
-  'active': True,
-  'status': 'testing',
-  'created_by': 'buswedg',
-  'created_at': '2023-06-08T23:58:54.190485Z',
-  'parent_mlalgorithm': 2}]
+[
+    {
+        "id": 1,
+        "active": True,
+        "status": "production",
+        "created_by": "buswedg",
+        "created_at": "2023-06-08T23:58:53.309248Z",
+        "parent_mlalgorithm": 1,
+    },
+    {
+        "id": 2,
+        "active": True,
+        "status": "testing",
+        "created_by": "buswedg",
+        "created_at": "2023-06-08T23:58:54.190485Z",
+        "parent_mlalgorithm": 2,
+    },
+]
 ```
 
 Generate a prediction using a ml algorithm:
@@ -180,28 +185,25 @@ Generate a prediction using a ml algorithm:
 url = "http://127.0.0.1:8000/api/v1/predict/income_classifier/?status=production&version=0.1"
 
 payload = {
-  "age": 37,
-  "workclass": "Private",
-  "fnlwgt": 34146,
-  "education": "HS-grad",
-  "education-num": 9,
-  "marital-status": "Married-civ-spouse",
-  "occupation": "Craft-repair",
-  "relationship": "Husband",
-  "race": "White",
-  "sex": "Male",
-  "capital-gain": 0,
-  "capital-loss": 0,
-  "hours-per-week": 68,
-  "native-country": "United-States"
+    "age": 37,
+    "workclass": "Private",
+    "fnlwgt": 34146,
+    "education": "HS-grad",
+    "education-num": 9,
+    "marital-status": "Married-civ-spouse",
+    "occupation": "Craft-repair",
+    "relationship": "Husband",
+    "race": "White",
+    "sex": "Male",
+    "capital-gain": 0,
+    "capital-loss": 0,
+    "hours-per-week": 68,
+    "native-country": "United-States",
 }
 
 response = requests.post(url, headers=headers, json=payload)
 data = response.json()
 
 print(data)
-{'probability': 0.07, 
- 'label': '<=50K', 
- 'status': 'OK', 
- 'request_id': 1}
+{"probability": 0.07, "label": "<=50K", "status": "OK", "request_id": 1}
 ```

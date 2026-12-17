@@ -1,3 +1,4 @@
+import apps.account.models  # noqa
 from django.apps import AppConfig
 
 
@@ -8,7 +9,7 @@ class AccountConfig(AppConfig):
 
     @staticmethod
     def model_imports():
-        import apps.account.models  # noqa
+        pass
 
     @staticmethod
     def signal_imports():

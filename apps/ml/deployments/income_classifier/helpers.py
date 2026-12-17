@@ -11,14 +11,14 @@ class Helpers:
         input_data.fillna(self.values_fill_missing)
 
         encode_cols = [
-            'workclass',
-            'education',
-            'marital-status',
-            'occupation',
-            'relationship',
-            'race',
-            'sex',
-            'native-country'
+            "workclass",
+            "education",
+            "marital-status",
+            "occupation",
+            "relationship",
+            "race",
+            "sex",
+            "native-country",
         ]
 
         for column in encode_cols:
@@ -35,11 +35,7 @@ class Helpers:
         if input_data[1] > 0.5:
             label = ">50K"
 
-        pred_data = {
-            'probability': input_data[1],
-            'label': label,
-            'status': 'OK'
-        }
+        pred_data = {"probability": input_data[1], "label": label, "status": "OK"}
 
         return pred_data
 
@@ -49,6 +45,6 @@ class Helpers:
             prediction = self.predict(input_data)[0]  # one sample
             pred_data = self.process_prediction(prediction)
         except Exception as e:
-            return {'status': 'Error', 'message': str(e)}
+            return {"status": "Error", "message": str(e)}
 
         return pred_data

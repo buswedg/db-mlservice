@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.http import HttpResponse
 
 
-class NoAddAdminMixin(object):
+class NoAddAdminMixin:
     """
     Mixin to disable the add button in the admin.
     """
@@ -17,7 +17,7 @@ class NoAddAdminMixin(object):
         return False
 
 
-class NoDeleteAdminMixin(object):
+class NoDeleteAdminMixin:
     """
     Mixin to disable the delete button in the admin.
     """
@@ -37,7 +37,7 @@ class NoAddDeleteAdminMixin(NoAddAdminMixin):
         return False
 
 
-class NoModuleAdminMixin(object):
+class NoModuleAdminMixin:
     """
     Mixin to disable the module in the admin.
     """
@@ -55,20 +55,20 @@ class ExportCsvMixin(admin.ModelAdmin):
     def __init__(self, model, admin_site):
         super().__init__(model, admin_site)
 
-        if 'export_as_csv' not in self.actions:
-            self.actions += ('export_as_csv',)
+        if "export_as_csv" not in self.actions:
+            self.actions += ("export_as_csv",)
 
     def export_as_csv(self, request, queryset):
         meta = self.model._meta
         field_names = [field.name for field in meta.fields]
 
-        response = HttpResponse(content_type='text/csv')
-        response['Content-Disposition'] = 'attachment; filename={}.csv'.format(meta)
+        response = HttpResponse(content_type="text/csv")
+        response["Content-Disposition"] = f"attachment; filename={meta}.csv"
         writer = csv.writer(response)
 
         writer.writerow(field_names)
         for obj in queryset:
-            row = writer.writerow([getattr(obj, field) for field in field_names])
+            writer.writerow([getattr(obj, field) for field in field_names])
 
         return response
 

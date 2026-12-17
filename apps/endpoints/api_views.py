@@ -2,33 +2,36 @@ import datetime
 import json
 
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import F
 from numpy.random import rand
-from rest_framework import views, status
+from rest_framework import status, views
 from rest_framework.exceptions import APIException
+from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
-from rest_framework.generics import ListAPIView
-from apps.endpoints.models import ABTest, Endpoint, MLAlgorithm, MLAlgorithmStatus, MLAlgorithmRequest
-from apps.endpoints.serializers import ABTestSerializer, EndpointSerializer, MLAlgorithmSerializer, \
-    MLAlgorithmRequestSerializer, MLAlgorithmStatusSerializer
+from apps.endpoints.models import ABTest, Endpoint, MLAlgorithm, MLAlgorithmRequest, MLAlgorithmStatus
+from apps.endpoints.serializers import (
+    ABTestSerializer,
+    EndpointSerializer,
+    MLAlgorithmRequestSerializer,
+    MLAlgorithmSerializer,
+    MLAlgorithmStatusSerializer,
+)
 from apps.ml.registration import registry
 
 
 def deactivate_other_statuses(instance):
     old_statuses = MLAlgorithmStatus.objects.filter(
-        parent_mlalgorithm=instance.parent_mlalgorithm,
-        created_at__lt=instance.created_at,
-        active=True
+        parent_mlalgorithm=instance.parent_mlalgorithm, created_at__lt=instance.created_at, active=True
     )
 
     for i in range(len(old_statuses)):
         old_statuses[i].active = False
 
-    MLAlgorithmStatus.objects.bulk_update(old_statuses, ['active'])
+    MLAlgorithmStatus.objects.bulk_update(old_statuses, ["active"])
 
 
 class BaseListAPIView(ListAPIView):
@@ -80,13 +83,13 @@ class PredictAPIView(views.APIView):
     authentication_classes = (JWTAuthentication,)
 
     def post(self, request, endpoint_name, format=None):
-        algorithm_status = request.query_params.get('status', 'production')
-        algorithm_version = request.query_params.get('version')
+        algorithm_status = request.query_params.get("status", "production")
+        algorithm_version = request.query_params.get("version")
 
         algs = MLAlgorithm.objects.filter(
             parent_endpoint__name=endpoint_name,
             ml_algorithm_status__status=algorithm_status,
-            ml_algorithm_status__active=True
+            ml_algorithm_status__active=True,
         )
 
         if algorithm_version is not None:
@@ -94,13 +97,15 @@ class PredictAPIView(views.APIView):
 
         if len(algs) == 0:
             return Response(
-                {'status': 'Error', 'message': 'ML algorithm is not available'},
+                {"status": "Error", "message": "ML algorithm is not available"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if len(algs) != 1 and algorithm_status != "ab_testing":
             return Response(
-                {'status': 'Error',
-                 'message': 'ML algorithm selection is ambiguous. Please specify algorithm version.'},
+                {
+                    "status": "Error",
+                    "message": "ML algorithm selection is ambiguous. Please specify algorithm version.",
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
         alg_index = 0
@@ -110,17 +115,17 @@ class PredictAPIView(views.APIView):
         algorithm_object = registry.endpoints[algs[alg_index].id]
         prediction = algorithm_object.compute_prediction(request.data)
 
-        label = prediction['label'] if "label" in prediction else "error"
+        label = prediction["label"] if "label" in prediction else "error"
         ml_request = MLAlgorithmRequest(
             input_data=json.dumps(request.data),
             full_response=prediction,
             response=label,
-            feedback='',
+            feedback="",
             parent_mlalgorithm=algs[alg_index],
         )
         ml_request.save()
 
-        prediction['request_id'] = ml_request.id
+        prediction["request_id"] = ml_request.id
 
         return Response(prediction)
 
@@ -139,19 +144,21 @@ class StartABTestAPIView(APIView):
 
                     # update status for first algorithm
                     status_1 = MLAlgorithmStatus(
-                        status='ab_testing',
+                        status="ab_testing",
                         created_by=instance.created_by,
                         parent_mlalgorithm=instance.parent_mlalgorithm_1,
-                        active=True)
+                        active=True,
+                    )
                     status_1.save()
                     deactivate_other_statuses(status_1)
 
                     # update status for second algorithm
                     status_2 = MLAlgorithmStatus(
-                        status='ab_testing',
+                        status="ab_testing",
                         created_by=instance.created_by,
                         parent_mlalgorithm=instance.parent_mlalgorithm_2,
-                        active=True)
+                        active=True,
+                    )
                     status_2.save()
                     deactivate_other_statuses(status_2)
 
@@ -172,7 +179,7 @@ class StopABTestAPIView(APIView):
             ab_test = ABTest.objects.get(pk=ab_test_id)
 
             if ab_test.ended_at is not None:
-                return Response({'message': 'AB Test already finished.'})
+                return Response({"message": "AB Test already finished."})
 
             date_now = datetime.datetime.now()
 
@@ -180,14 +187,14 @@ class StopABTestAPIView(APIView):
             all_responses_1 = MLAlgorithmRequest.objects.filter(
                 parent_mlalgorithm=ab_test.parent_mlalgorithm_1,
                 created_at__gt=ab_test.created_at,
-                created_at__lt=date_now
+                created_at__lt=date_now,
             ).count()
 
             correct_responses_1 = MLAlgorithmRequest.objects.filter(
                 parent_mlalgorithm=ab_test.parent_mlalgorithm_1,
                 created_at__gt=ab_test.created_at,
                 created_at__lt=date_now,
-                response=F('feedback')
+                response=F("feedback"),
             ).count()
 
             accuracy_1 = correct_responses_1 / float(all_responses_1)
@@ -197,14 +204,14 @@ class StopABTestAPIView(APIView):
             all_responses_2 = MLAlgorithmRequest.objects.filter(
                 parent_mlalgorithm=ab_test.parent_mlalgorithm_2,
                 created_at__gt=ab_test.created_at,
-                created_at__lt=date_now
+                created_at__lt=date_now,
             ).count()
 
             correct_responses_2 = MLAlgorithmRequest.objects.filter(
                 parent_mlalgorithm=ab_test.parent_mlalgorithm_2,
                 created_at__gt=ab_test.created_at,
                 created_at__lt=date_now,
-                response=F('feedback')
+                response=F("feedback"),
             ).count()
 
             accuracy_2 = correct_responses_2 / float(all_responses_2)
@@ -217,33 +224,24 @@ class StopABTestAPIView(APIView):
 
             # update status for first algorithm
             status_1 = MLAlgorithmStatus(
-                status='production',
-                created_by=ab_test.created_by,
-                parent_mlalgorithm=alg_id_1,
-                active=True
+                status="production", created_by=ab_test.created_by, parent_mlalgorithm=alg_id_1, active=True
             )
             status_1.save()
             deactivate_other_statuses(status_1)
 
             # update status for second algorithm
             status_2 = MLAlgorithmStatus(
-                status='testing',
-                created_by=ab_test.created_by,
-                parent_mlalgorithm=alg_id_2,
-                active=True
+                status="testing", created_by=ab_test.created_by, parent_mlalgorithm=alg_id_2, active=True
             )
             status_2.save()
             deactivate_other_statuses(status_2)
 
-            summary = "Algorithm #1 accuracy: {}, Algorithm #2 accuracy: {}".format(accuracy_1, accuracy_2)
+            summary = f"Algorithm #1 accuracy: {accuracy_1}, Algorithm #2 accuracy: {accuracy_2}"
             ab_test.ended_at = date_now
             ab_test.summary = summary
             ab_test.save()
 
-            return Response({'message': 'AB Test finished.', 'summary': summary})
+            return Response({"message": "AB Test finished.", "summary": summary})
 
         except Exception as e:
-            return Response(
-                {'status': 'Error', 'message': str(e)},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({"status": "Error", "message": str(e)}, status=status.HTTP_400_BAD_REQUEST)

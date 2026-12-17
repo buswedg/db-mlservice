@@ -12,7 +12,7 @@ class QuerySetByInstanceDelete(models.QuerySet):
         for obj in self:
             obj.delete()
 
-        super().delete(*args, **kwargs)
+        return super().delete(*args, **kwargs)
 
 
 class RemoveFieldFileOnDeleteMixin(models.Model):
@@ -29,6 +29,7 @@ class RemoveFieldFileOnDeleteMixin(models.Model):
 
         objects = QuerySetByInstanceDelete.as_manager()
     """
+
     objects = QuerySetByInstanceDelete.as_manager()
 
     class Meta:
@@ -41,15 +42,17 @@ class RemoveFieldFileOnDeleteMixin(models.Model):
     def delete(self, using=None, keep_parents=False):
         for field_name in self.filefields_to_remove_on_delete:
             field = getattr(self, field_name, None)
-            remove_storage_file_if_exists(field.name)
+            if field and getattr(field, "name", None):
+                remove_storage_file_if_exists(field.name)
 
-        super().delete()
+        return super().delete(using=using, keep_parents=keep_parents)
 
 
 class RemoveFieldFileOnChangeMixin(models.Model):
     """
     Mixin that removes the file associated with a FileField when a model instance is saved and the field has changed.
     """
+
     _stored: dict
 
     class Meta:
@@ -62,16 +65,15 @@ class RemoveFieldFileOnChangeMixin(models.Model):
     @classmethod
     def from_db(cls, db, field_names, values):
         instance = super().from_db(db, field_names, values)
-        instance._stored = dict(zip(field_names, values))
+        instance._stored = dict(zip(field_names, values, strict=True))
         return instance
 
     def save(self, *args, **kwargs):
 
         if not self._state.adding:
-
             for field_name in self.filefields_to_remove_on_change:
                 field = getattr(self, field_name, None)
-                stored_field = self._stored.pop(field_name, None) if hasattr(self, '_stored') else None
+                stored_field = self._stored.pop(field_name, None) if hasattr(self, "_stored") else None
 
                 if field != stored_field:
                     remove_storage_file_if_exists(stored_field)

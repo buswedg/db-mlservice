@@ -1,3 +1,4 @@
+import apps.core.tasks  # noqa
 from django.apps import AppConfig
 
 
@@ -16,7 +17,7 @@ class CoreConfig(AppConfig):
 
     @staticmethod
     def task_imports():
-        import apps.core.tasks  # noqa
+        pass
 
     def ready(self):
         self.model_imports()

@@ -1,3 +1,4 @@
+import apps.endpoints.models  # noqa
 from django.apps import AppConfig
 
 
@@ -8,7 +9,7 @@ class EndpointsConfig(AppConfig):
 
     @staticmethod
     def model_imports():
-        import apps.endpoints.models  # noqa
+        pass
 
     @staticmethod
     def signal_imports():

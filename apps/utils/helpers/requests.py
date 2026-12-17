@@ -1,15 +1,14 @@
-import os
 import random
+from pathlib import Path
 
 import requests
-from django.conf import settings
 
 
 def is_ajax_request(request):
     """
     Returns True if the given request is an AJAX request.
     """
-    return request.META.get('HTTP_X_REQUESTED_WITH') == "XMLHttpRequest"
+    return request.META.get("HTTP_X_REQUESTED_WITH") == "XMLHttpRequest"
 
 
 def get_or_create_request_session_key(request):
@@ -26,43 +25,39 @@ def get_request_remote_addr(request):
     """
     Returns the remote address of the given request.
     """
-    x_forwarded_for = request.headers.get('X-Forwarded-For', '')
+    x_forwarded_for = request.headers.get("X-Forwarded-For", "")
     if x_forwarded_for:
-        return x_forwarded_for.split(',')[0]
+        return x_forwarded_for.split(",")[0]
 
-    if not hasattr(request, 'META'):
-        return ''
+    if not hasattr(request, "META"):
+        return ""
 
-    return request.META.get('REMOTE_ADDR', '')
+    return request.META.get("REMOTE_ADDR", "")
 
 
 def get_request_ua_string(request):
     """
     Returns the user agent string of the given request.
     """
-    if not hasattr(request, 'META'):
-        return ''
+    if not hasattr(request, "META"):
+        return ""
 
-    return request.META.get('HTTP_USER_AGENT', '')
+    return request.META.get("HTTP_USER_AGENT", "")
 
 
 def get_random_agent_or_false():
     """
     Returns a random user agent string from the user agent list file or False if the file does not exist.
     """
-    agent_file_path = "apps/utils/data/user_agent_list.txt"
-    f = os.path.join(settings.BASE_DIR, agent_file_path)
-    agent = False
+    agent_path = Path(__file__).resolve().parent / "data" / "user_agent_list.txt"
+    if not agent_path.is_file():
+        return False
 
-    if os.path.exists(f):
-        with open(f, 'r') as f:
-            content = f.read(1)
+    lines = [line.strip() for line in agent_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not lines:
+        return False
 
-            if content:
-                lines = f.readlines()
-                agent = str(random.choice(lines)).replace('\n', '')
-
-    return agent
+    return random.choice(lines)
 
 
 def get_agent_head_or_default():
@@ -70,13 +65,13 @@ def get_agent_head_or_default():
     Returns the default user agent header or a random user agent header.
     """
     head = {
-        'X-Requested-With': 'XMLHttpRequest',
-        'Connection': 'keep-alive',
+        "X-Requested-With": "XMLHttpRequest",
+        "Connection": "keep-alive",
     }
 
     agent = get_random_agent_or_false()
     if agent:
-        head['User-Agent'] = agent
+        head["User-Agent"] = agent
 
     return head
 
@@ -97,9 +92,9 @@ def get_client_ip(request):
     """
     Returns the client's IP address.
     """
-    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
     if x_forwarded_for:
-        ip = x_forwarded_for.split(',')[0]
+        ip = x_forwarded_for.split(",")[0]
     else:
-        ip = request.META.get('REMOTE_ADDR')
+        ip = request.META.get("REMOTE_ADDR")
     return ip

@@ -68,6 +68,9 @@ celerybeat-schedule.*
 # environments
 *.env
 .env
+.env.*
+!*.env.dist
+!.env.*.dist
 .venv
 _env/
 venv/
@@ -126,3 +129,21 @@ postgres_data/
 db-data/
 superusers.json
 docker-compose.pycharm.yml
+
+# Local developer tools and private runners
+local/
+scripts/local/
+
+# Standards / Hygiene / Runtime
+artifacts/
+tests/
+logs/
+staticfiles/
+*.gpg
+desktop.ini
+Thumbs.db
+.DS_Store
+.ruff_cache/
+.python-path
+.*-ops.json
+.release.json
