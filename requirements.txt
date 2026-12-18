@@ -9,7 +9,7 @@ joblib==1.4.2
 numpy==1.26.4
 packaging>=24.0
 pandas==2.2.2
-psycopg[binary]==3.3.6
+psycopg[binary]==3.3.10
 redis==8.1.0
 requests==2.34.2
 scikit-learn==1.5.1
